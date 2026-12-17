@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Roblox Shirt Designer</title>
+<meta name="claude:search" content="Mobile-first Roblox classic shirt designer. Draw on the official 585x559 template with brush, eraser, fill, eyedropper, mirror mode and layers, import images as movable layers, preview live on a 3D blocky character, and export a PNG. Similar to a pixel or texture painting app with a 3D preview.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1014;--s1:#171a21;--s2:#222631;--ln:#2d323e;--tx:#e9ecf3;--mu:#8f96a8;--ac:#ffd23f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px 'Noto Sans Thai',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{height:100%;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:2px;padding:6px 8px;height:52px;border-bottom:1px solid var(--ln)}
+.ib{width:38px;height:38px;border:0;border-radius:10px;background:none;color:var(--tx);display:grid;place-items:center;padding:0}
+.ib:disabled{opacity:.3}.ib.on{background:var(--s2);color:var(--ac)}
+#exp{background:var(--ac);color:#111;margin-left:4px}
+#seg{display:flex;background:var(--s1);border-radius:10px;padding:2px;margin:0 auto}
+#seg button{border:0;background:none;color:var(--mu);padding:6px 11px;border-radius:8px;font:inherit;font-size:13px}
+#seg button.on{background:var(--ac);color:#111;font-weight:600}
+#main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#0a0b0e}
+#wrap{position:absolute;left:0;top:0;width:585px;height:559px;transform-origin:0 0;background:repeating-conic-gradient(#2a2e38 0 25%,#20232b 0 50%) 0 0/16px 16px;box-shadow:0 0 0 1px var(--ln)}
+#cv{width:100%;height:100%;display:block}
+#v3{position:relative;touch-action:none;background:radial-gradient(#283042,#12141a);overflow:hidden}
+#c3{width:100%;height:100%;display:block}
+.m-draw #v3{position:absolute;top:8px;right:8px;width:96px;height:132px;z-index:5;border-radius:14px;border:1px solid var(--ln)}
+.m-split #v3{flex:none;height:40%}.m-view #v3{flex:1}
+.m-view #stage{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+#fb{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}.m-draw #fb{display:none}
+#fb button{border:1px solid var(--ln);background:#171a21cc;color:var(--tx);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px}
+#sheet{display:none;background:var(--s1);border-top:1px solid var(--ln);border-radius:16px 16px 0 0;padding:10px 16px 12px;max-height:44vh;overflow:auto}
+#sheet.open{display:block}
+.rw{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--mu)}
+.rw span{width:92px;flex:none}.rw input{flex:1;min-width:0;accent-color:var(--ac)}.rw output{width:36px;text-align:right;color:var(--tx)}
+.rw input[type=color]{height:36px;border:0;background:none;padding:0}
+.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:6px 0 10px}.sw i{aspect-ratio:1;border-radius:8px;border:1px solid #fff3}
+.bt{display:flex;gap:8px;margin-top:8px}
+.bt button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--ln);background:var(--s2);color:var(--tx);font:inherit;font-size:13px}
+.ly{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:10px;border:1px solid transparent}
+.ly.on{border-color:var(--ac);background:var(--s2)}
+.ly span{flex:1;padding:6px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly b{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;font-weight:400;color:var(--mu)}
+.ly b.off{opacity:.35}.ly svg{width:18px;height:18px}
+#bar{display:flex;border-top:1px solid var(--ln);background:var(--s1);height:60px}
+#bar button{flex:1;min-width:0;border:0;background:none;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:10px;padding:0}
+#bar button.on{color:var(--ac)}
+#sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+#md{position:fixed;inset:0;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;z-index:20;text-align:center}
+#md.open{display:flex}
+#md img{max-width:100%;max-height:55%;image-rendering:pixelated;background:#2a2e38;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#md button{padding:10px 24px;border-radius:10px;border:0;background:var(--ac);font:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"></div>
+  <div id="main" class="m-draw">
+    <div id="v3"><canvas id="c3"></canvas><div id="fb"><button data-r="0">หน้า</button><button data-r="3.1416">หลัง</button></div></div>
+    <div id="stage"><div id="wrap"><canvas id="cv" width="585" height="559"></canvas></div></div>
+  </div>
+  <div id="sheet"></div>
+  <div id="bar"></div>
+</div>
+<div id="toast"></div>
+<div id="md"><img id="mi" alt="shirt"><div>กดค้างที่รูป แล้วเลือกบันทึกรูปภาพ (585×559 px)</div><button id="mc">ปิด</button></div>
+<input type="file" id="fi" accept="image/*" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== core: state, constants ===== */
+const $=s=>document.querySelector(s),W=585,H=559,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let L=[],ai=0,uid=0,tool='brush',color='#ffd23f',size=14,opa=1,tol=24,mirror=false,guide=true,mode='draw',sheet=null,tex,ren,sc,cam,rig,dr=true,d3=true,hist=[],hi=-1;
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},cx2=c=>c.getContext('2d',{willReadFrequently:true});
+const out=mk(),ox=cx2(out),cv=$('#cv'),dx=cv.getContext('2d'),gd=mk(),bk=mk(),bx=cx2(bk),sk=mk(),sx=cx2(sk);
+const dirty=()=>{dr=d3=true};
+/* Roblox classic shirt template faces: [label,x,y,w,h] */
+const R=[['บน',231,8,128,64],['ขวา',165,74,64,128],['หน้า',231,74,128,128],['ซ้าย',361,74,64,128],['หลัง',427,74,128,128],['ล่าง',231,204,128,64],
+['บน',217,289,64,64],['ใน',19,355,64,128],['หลัง',85,355,64,128],['นอก',151,355,64,128],['หน้า',217,355,64,128],['ล่าง',217,485,64,64],
+['บน',308,289,64,64],['หน้า',308,355,64,128],['นอก',374,355,64,128],['หลัง',440,355,64,128],['ใน',506,355,64,128],['ล่าง',308,485,64,64]];
+/* 3D face map: px,nx,py,ny,pz,nz -> template rect */
+const FT={px:[361,74,64,128],nx:[165,74,64,128],py:[231,8,128,64],ny:[231,204,128,64],pz:[231,74,128,128],nz:[427,74,128,128]},
+FRA={px:[19,355,64,128],nx:[151,355,64,128],py:[217,289,64,64],ny:[217,485,64,64],pz:[217,355,64,128],nz:[85,355,64,128]},
+FLA={px:[374,355,64,128],nx:[506,355,64,128],py:[308,289,64,64],ny:[308,485,64,64],pz:[308,355,64,128],nz:[440,355,64,128]};
+const PAL=['#000000','#ffffff','#9aa0ad','#ff4d4d','#ff8a3d','#ffd23f','#7ed957','#2fbf71','#3cc8e8','#2f5bea','#7b4dff','#ff5fb0','#8a5a3b','#f5cd30','#5c3b24','#1a1d26'];
+const I={brush:'<path d="M3 21l4-1L20 7a2.8 2.8 0 00-4-4L3 16z"/>',eraser:'<path d="M20 20H9l-6-6L13 4l7 7-6 6"/><path d="M8 10l6 6"/>',fill:'<path d="M5 11l6-6 8 8-6 6z"/><path d="M19 17s2 2 2 3.5a2 2 0 01-4 0c0-1.5 2-3.5 2-3.5z"/>',pick:'<path d="M14 4l6 6-3 1-8 8H5v-4l8-8z"/><path d="M12 6l6 6"/>',hand:'<path d="M8 12V5a1.5 1.5 0 013 0v6m0-1V3.5a1.5 1.5 0 013 0V11m0-4a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-3-5a1.5 1.5 0 012.5-1.5L8 14"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',mirror:'<path d="M12 3v18"/><path d="M8 7L3 17h5zM16 7l5 10h-5z"/>',dl:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+
+/* ===== layers + history ===== */
+const newP=n=>{const c=mk();return{id:++uid,name:n,vis:true,type:'p',cv:c,cx:cx2(c),op:1,sn:null,dirty:true}};
+function drawL(g,l){g.globalAlpha=l.op;if(l.type==='p')g.drawImage(l.cv,0,0);else{const t=l.t;g.save();g.translate(t.x,t.y);g.rotate(t.r*Math.PI/180);g.scale(t.s*t.fx,t.s);g.drawImage(l.img,-l.img.width/2,-l.img.height/2);g.restore()}g.globalAlpha=1}
+function comp(){ox.clearRect(0,0,W,H);for(const l of L)if(l.vis)drawL(ox,l);dx.clearRect(0,0,W,H);dx.drawImage(out,0,0);if(guide)dx.drawImage(gd,0,0);if(tex)tex.needsUpdate=true}
+function snap(){return L.map(l=>{const o={id:l.id,name:l.name,vis:l.vis,type:l.type,op:l.op};if(l.type==='p'){if(l.dirty||!l.sn){l.sn=l.cx.getImageData(0,0,W,H);l.dirty=false}o.d=l.sn}else{o.img=l.img;o.t={...l.t}}return o})}
+function restore(s){L=s.map(o=>{if(o.type==='p'){const l=newP(o.name);l.id=o.id;l.vis=o.vis;l.op=o.op;l.cx.putImageData(o.d,0,0);l.sn=o.d;l.dirty=false;return l}return{id:o.id,name:o.name,vis:o.vis,type:'i',img:o.img,t:{...o.t},op:o.op}})}
+function commit(){hist=hist.slice(0,hi+1);hist.push({s:snap(),ai});if(hist.length>30)hist.shift();hi=hist.length-1;sync()}
+function go(){restore(hist[hi].s);ai=Math.min(hist[hi].ai,L.length-1);dirty();renderSheet()}
+const undo=()=>{if(hi>0){hi--;go()}},redo=()=>{if(hi<hist.length-1){hi++;go()}};
+function addImg(im,name){const s=128/Math.max(im.width,im.height);L.splice(ai+1,0,{id:++uid,name,vis:true,type:'i',img:im,t:{x:295,y:138,s,r:0,fx:1},op:1});ai++;commit();dirty();sheet='layers';renderSheet();toast('ลากนิ้วเพื่อย้ายรูป · ปรับขนาดในแผงด้านล่าง')}
+
+/* ===== tools ===== */
+let st=null;
+const mx=(x,y)=>y>=289?589-x:x>=427?982-x:590-x;
+function line(a,b){sx.strokeStyle=sx.fillStyle=color;sx.lineCap=sx.lineJoin='round';sx.lineWidth=size;const d=(a,b)=>{sx.beginPath();if(a.x===b.x&&a.y===b.y)sx.arc(b.x,b.y,size/2,0,7);else{sx.moveTo(a.x,a.y);sx.lineTo(b.x,b.y)}sx[a.x===b.x&&a.y===b.y?'fill':'stroke']()};d(a,b);if(mirror)d({x:mx(a.x,a.y),y:a.y},{x:mx(b.x,b.y),y:b.y})}
+function flush(){const g=st.l.cx;g.globalCompositeOperation='copy';g.drawImage(bk,0,0);g.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';g.globalAlpha=opa;g.drawImage(sk,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';dirty()}
+function begin(p){const l=L[ai];bx.clearRect(0,0,W,H);bx.drawImage(l.cv,0,0);sx.clearRect(0,0,W,H);st={l,p};line(p,p);flush()}
+function endS(){if(!st)return;st.l.dirty=true;st=null;commit()}
+function cancelS(){if(!st)return;const g=st.l.cx;g.globalCompositeOperation='copy';g.drawImage(bk,0,0);g.globalCompositeOperation='source-over';st=null;dirty()}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const faceAt=p=>R.find(([,x,y,w,h])=>p.x>=x&&p.x<x+w&&p.y>=y&&p.y<y+h);
+function fill1(p){const l=L[ai],r=faceAt(p);if(!r)return;const[,x0,y0,w,h]=r,im=l.cx.getImageData(x0,y0,w,h),d=im.data,sx0=Math.floor(p.x)-x0,sy0=Math.floor(p.y)-y0,i0=(sy0*w+sx0)*4,t=[d[i0],d[i0+1],d[i0+2],d[i0+3]],lim=tol*10.2,c=rgb(color),a=Math.round(opa*255);
+ const m=i=>Math.abs(d[i]-t[0])+Math.abs(d[i+1]-t[1])+Math.abs(d[i+2]-t[2])+Math.abs(d[i+3]-t[3])<=lim,seen=new Uint8Array(w*h),s=[sy0*w+sx0];seen[s[0]]=1;
+ while(s.length){const q=s.pop(),i=q*4,x=q%w,y=(q/w)|0;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=a;for(const[n,ok]of[[q-1,x>0],[q+1,x<w-1],[q-w,y>0],[q+w,y<h-1]])if(ok&&!seen[n]&&m(n*4)){seen[n]=1;s.push(n)}}
+ l.cx.putImageData(im,x0,y0);l.dirty=true}
+function fillAllOn(l,c,a=1){l.cx.globalAlpha=a;l.cx.fillStyle=c;for(const[,x,y,w,h]of R)l.cx.fillRect(x,y,w,h);l.cx.globalAlpha=1;l.dirty=true}
+function tap(p){const l=L[ai];
+ if(tool==='fill'){if(l.type!=='p'||!l.vis)return toast('เลือกเลเยอร์วาดที่เปิดอยู่');if(!faceAt(p))return toast('แตะภายในช่องเทมเพลต');fill1(p);if(mirror)fill1({x:mx(p.x,p.y),y:p.y});commit();dirty()}
+ else if(tool==='pick'){const d=ox.getImageData(cl(Math.round(p.x),0,W-1),cl(Math.round(p.y),0,H-1),1,1).data;if(!d[3])return toast('จุดนี้โปร่งใส');setColor('#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''));tool='brush';sync();toast('ดูดสีแล้ว')}}
+
+/* ===== viewport (pan/zoom) + pointer input ===== */
+const stage=$('#stage'),wrap=$('#wrap'),view={x:0,y:0,k:1},P=new Map();let mode1=null,moved=0,multi=false,g0=null;
+const apply=()=>{wrap.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;cv.style.imageRendering=view.k>3?'pixelated':'auto'};
+function fit(){const r=stage.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H)*.96;view.k=k;view.x=(r.width-W*k)/2;view.y=(r.height-H*k)/2;apply()}
+function zoomAt(cx,cy,f){const r=stage.getBoundingClientRect(),k1=cl(view.k*f,.2,16),ff=k1/view.k,x=cx-r.left,y=cy-r.top;view.x=x-(x-view.x)*ff;view.y=y-(y-view.y)*ff;view.k=k1;apply()}
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+const gest=()=>{const[a,b]=[...P.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}};
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(P.size===1){multi=false;moved=0;const l=L[ai];
+  if(tool==='hand')mode1='pan';
+  else if(l.type==='i')mode1='img';
+  else if(tool==='brush'||tool==='eraser'){if(!l.vis){toast('เลเยอร์นี้ถูกซ่อนอยู่');mode1=null;return}mode1='draw';begin(pt(e))}
+  else mode1='tap'}
+ else if(P.size===2){cancelS();mode1=null;multi=true;g0=gest()}});
+stage.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const ddx=e.clientX-o.x,ddy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;
+ if(P.size===2){const n=gest(),r=stage.getBoundingClientRect(),f=cl(view.k*n.d/g0.d,.2,16)/view.k,ox0=g0.x-r.left,oy0=g0.y-r.top;view.x=(n.x-r.left)-(ox0-view.x)*f;view.y=(n.y-r.top)-(oy0-view.y)*f;view.k*=f;g0=n;apply()}
+ else if(P.size===1){moved+=Math.abs(ddx)+Math.abs(ddy);
+  if(mode1==='draw'&&st){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs.length?evs:[e]){const p=pt(ev);line(st.p,p);st.p=p}flush()}
+  else if(mode1==='pan'){view.x+=ddx;view.y+=ddy;apply()}
+  else if(mode1==='img'){const t=L[ai].t,f=W/cv.getBoundingClientRect().width;t.x+=ddx*f;t.y+=ddy*f;dirty()}}});
+const up=e=>{if(!P.has(e.pointerId))return;const last=P.size===1;P.delete(e.pointerId);
+ if(last&&!multi){if(mode1==='draw')endS();else if(mode1==='img'&&moved>0)commit();else if(mode1==='tap'&&moved<12&&e.type==='pointerup')tap(pt(e))}
+ if(!P.size){mode1=null}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',e=>{cancelS();up(e)});
+stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+
+/* ===== 3D preview (Three.js) ===== */
+function uv(g,f){const a=g.attributes.uv;['px','nx','py','ny','pz','nz'].forEach((k,i)=>{const[x,y,w,h]=f[k],u0=x/W,u1=(x+w)/W,v0=1-y/H,v1=1-(y+h)/H,o=i*4;a.setXY(o,u0,v0);a.setXY(o+1,u1,v0);a.setXY(o+2,u0,v1);a.setXY(o+3,u1,v1)});a.needsUpdate=true}
+function init3(){if(!window.THREE)return toast('โหลด Three.js ไม่ได้ (พรีวิว 3D ใช้ไม่ได้)');
+ ren=new THREE.WebGLRenderer({canvas:$('#c3'),antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=THREE.sRGBEncoding;
+ sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,.1,100);cam.position.set(0,2.8,11);cam.lookAt(0,2.6,0);
+ sc.add(new THREE.AmbientLight(0xffffff,.6));const a=new THREE.DirectionalLight(0xffffff,.45);a.position.set(2,4,5);sc.add(a);const b=new THREE.DirectionalLight(0xffffff,.3);b.position.set(-3,2,-4);sc.add(b);
+ tex=new THREE.CanvasTexture(out);tex.encoding=THREE.sRGBEncoding;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.NearestFilter;
+ const sm=new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.02}),lm=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});
+ rig=new THREE.Group();rig.rotation.y=-.45;sc.add(rig);
+ const box=(s,p,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...s),m);o.position.set(...p);rig.add(o)},shirt=(s,p,f)=>{const g=new THREE.BoxGeometry(s[0]*1.04,s[1]*1.02,s[2]*1.06);uv(g,f);const o=new THREE.Mesh(g,sm);o.position.set(...p);rig.add(o)};
+ const fc=document.createElement('canvas');fc.width=fc.height=64;const f=fc.getContext('2d');f.fillStyle='#f5cd30';f.fillRect(0,0,64,64);f.fillStyle=f.strokeStyle='#222';f.fillRect(18,22,6,10);f.fillRect(40,22,6,10);f.lineWidth=3;f.beginPath();f.arc(32,34,14,.2*Math.PI,.8*Math.PI);f.stroke();
+ const ft=new THREE.CanvasTexture(fc);ft.encoding=THREE.sRGBEncoding;const y=lm('#f5cd30');
+ box([1.25,1.25,1.25],[0,4.625,0],[y,y,y,y,new THREE.MeshLambertMaterial({map:ft}),y]);
+ box([2,2,1],[0,3,0],lm('#dfe2ea'));box([1,2,1],[-1.5,3,0],y);box([1,2,1],[1.5,3,0],y);box([1,2,1],[-.5,1,0],lm('#3f6fb5'));box([1,2,1],[.5,1,0],lm('#3f6fb5'));
+ shirt([2,2,1],[0,3,0],FT);shirt([1,2,1],[-1.5,3,0],FRA);shirt([1,2,1],[1.5,3,0],FLA);
+ const v=$('#v3'),rs=()=>{const r=v.getBoundingClientRect();if(!r.width)return;ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();d3=true};new ResizeObserver(rs).observe(v);rs();
+ const P3=new Map();let m3=0,pd=0;const dd=()=>{const[a,b]=[...P3.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+ v.addEventListener('pointerdown',e=>{if(e.target.closest('#fb'))return;v.setPointerCapture(e.pointerId);P3.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P3.size===1)m3=0;if(P3.size===2)pd=dd()});
+ v.addEventListener('pointermove',e=>{const o=P3.get(e.pointerId);if(!o)return;const ddx=e.clientX-o.x,ddy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;m3+=Math.abs(ddx)+Math.abs(ddy);
+  if(P3.size===1){rig.rotation.y+=ddx*.012;rig.rotation.x=cl(rig.rotation.x+ddy*.008,-.7,.7)}else if(P3.size===2){const n=dd();cam.position.z=cl(cam.position.z*pd/n,5,18);pd=n}d3=true});
+ const u3=e=>{if(!P3.has(e.pointerId))return;P3.delete(e.pointerId);if(e.type==='pointerup'&&mode==='draw'&&m3<8&&!P3.size)setMode('view')};
+ v.addEventListener('pointerup',u3);v.addEventListener('pointercancel',u3);
+ $('#fb').onclick=e=>{const b=e.target.closest('[data-r]');if(b){rig.rotation.set(0,+b.dataset.r,0);d3=true}}}
+
+/* ===== UI: bars, sheets, modes ===== */
+$('#top').innerHTML=`<button class="ib" id="un">${ic('undo')}</button><button class="ib" id="re">${ic('redo')}</button><div id="seg"><button data-m="draw">วาด</button><button data-m="split">แยก</button><button data-m="view">3D</button></div><button class="ib" id="gd">${ic('eye')}</button><button class="ib" id="mr">${ic('mirror')}</button><button class="ib" id="exp">${ic('dl')}</button>`;
+$('#bar').innerHTML=[['brush','พู่กัน'],['eraser','ยางลบ'],['fill','เทสี'],['pick','ดูดสี'],['hand','เลื่อน']].map(([k,n])=>`<button data-t="${k}">${ic(k)}${n}</button>`).join('')+`<button data-s="color"><i id="sw"></i>สี</button><button data-s="layers">${ic('layers')}เลเยอร์</button><button data-a="img">${ic('image')}รูป</button>`;
+const sh=$('#sheet'),fi=$('#fi'),row=(l,k,a,b,v)=>`<div class="rw"><span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" value="${v}"><output>${v}</output></div>`;
+function sheetHTML(n){
+ if(n==='brush'||n==='eraser')return row('ขนาด','size',1,80,size)+row('ความทึบ %','opa',5,100,Math.round(opa*100));
+ if(n==='fill')return row('ความไว','tol',0,100,tol)+'<div class="bt"><button data-a="fillall">เติมสีทุกด้านของเสื้อ</button></div>';
+ if(n==='hand')return'<div class="bt"><button data-a="fit">พอดีจอ</button><button data-a="z1">ขนาดจริง 100%</button></div>';
+ if(n==='color')return`<div class="sw">${PAL.map(c=>`<i data-c="${c}" style="background:${c}"></i>`).join('')}</div><div class="rw"><span>เลือกสีเอง</span><input type="color" id="cp" value="${color}"></div>`;
+ const l=L[ai];let h=L.map((q,i)=>i).reverse().map(i=>{const q=L[i];return`<div class="ly ${i===ai?'on':''}" data-i="${i}"><b data-a="eye" class="${q.vis?'':'off'}">${ic('eye')}</b><span data-a="sel">${q.type==='i'?'[รูป] ':''}${esc(q.name)}</span><b data-a="up">▲</b><b data-a="dn">▼</b><b data-a="del">✕</b></div>`}).join('');
+ h+=row('ความทึบเลเยอร์','lop',0,100,Math.round(l.op*100));
+ if(l.type==='i')h+=row('ขนาดรูป %','ls',5,400,Math.round(l.t.s*100))+row('หมุน °','lr',-180,180,Math.round(l.t.r))+'<div class="bt"><button data-a="flip">พลิกซ้าย-ขวา</button><button data-a="ras">แปลงเป็นพิกเซล</button></div>';
+ return h+'<div class="bt"><button data-a="addp">+ เลเยอร์วาด</button><button data-a="addi">+ รูปภาพ</button></div>'}
+function renderSheet(){sh.className=sheet?'open':'';sh.innerHTML=sheet?sheetHTML(sheet):'';sync()}
+function sync(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===sheet));document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+ $('#gd').classList.toggle('on',guide);$('#mr').classList.toggle('on',mirror);$('#sw').style.background=color;$('#un').disabled=hi<1;$('#re').disabled=hi>=hist.length-1}
+function setColor(c){color=c;sync()}
+function setMode(m){mode=m;$('#main').className='m-'+m;sync();requestAnimationFrame(()=>{fit();d3=true})}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2400)}
+$('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){const t=b.dataset.t;if(tool===t&&t!=='pick')sheet=sheet===t?null:t;else{tool=t;sheet=null}renderSheet()}
+ else if(b.dataset.s){sheet=sheet===b.dataset.s?null:b.dataset.s;renderSheet()}else if(b.dataset.a==='img')fi.click()};
+$('#top').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)setMode(b.dataset.m);else if(b.id==='un')undo();else if(b.id==='re')redo();else if(b.id==='gd'){guide=!guide;sync();dirty()}
+ else if(b.id==='mr'){mirror=!mirror;sync();toast(mirror?'สมมาตรซ้าย-ขวา: เปิด':'สมมาตรซ้าย-ขวา: ปิด')}else if(b.id==='exp')exportPng()};
+sh.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id==='cp')return setColor(t.value);if(!k)return;const v=+t.value;t.nextElementSibling.textContent=v;
+ if(k==='size')size=v;else if(k==='opa')opa=v/100;else if(k==='tol')tol=v;else{const l=L[ai];if(k==='lop')l.op=v/100;else if(k==='ls')l.t.s=v/100;else if(k==='lr')l.t.r=v;dirty()}});
+sh.addEventListener('change',e=>{if(/^l/.test(e.target.dataset.k||''))commit()});
+sh.onclick=e=>{const c=e.target.closest('[data-c]');if(c)return setColor(c.dataset.c);const a=e.target.closest('[data-a]');if(!a)return;const r=e.target.closest('.ly'),i=r?+r.dataset.i:-1,k=a.dataset.a,l=L[ai],ch=()=>{commit();dirty();renderSheet()};
+ if(k==='fillall'){if(l.type!=='p')return toast('เลือกเลเยอร์วาดก่อน');fillAllOn(l,color,opa);ch()}
+ else if(k==='fit')fit();else if(k==='z1'){const s=stage.getBoundingClientRect();view.k=1;view.x=(s.width-W)/2;view.y=(s.height-H)/2;apply()}
+ else if(k==='addp'){L.splice(ai+1,0,newP('ลาย '+(uid+1)));ai++;ch()}else if(k==='addi')fi.click();
+ else if(k==='sel'){ai=i;renderSheet()}else if(k==='eye'){L[i].vis=!L[i].vis;ch()}
+ else if(k==='up'&&i<L.length-1){[L[i],L[i+1]]=[L[i+1],L[i]];ai=ai===i?i+1:ai===i+1?i:ai;ch()}
+ else if(k==='dn'&&i>0){[L[i],L[i-1]]=[L[i-1],L[i]];ai=ai===i?i-1:ai===i-1?i:ai;ch()}
+ else if(k==='del'&&L.length>1){L.splice(i,1);ai=cl(ai>i?ai-1:ai,0,L.length-1);ch()}
+ else if(k==='flip'){l.t.fx*=-1;ch()}
+ else if(k==='ras'){const p=newP(l.name);drawL(p.cx,l);p.vis=l.vis;L[ai]=p;ch();toast('แปลงเป็นเลเยอร์พิกเซลแล้ว วาดทับได้')}};
+fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;let im;try{im=await createImageBitmap(f)}catch(_){im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(f)}).catch(()=>null)}
+ if(!im)return toast('เปิดรูปนี้ไม่ได้');addImg(im,f.name.replace(/\.[^.]+$/,'').slice(0,20))};
+
+/* ===== export (guide never included: uses the composite canvas) ===== */
+async function exportPng(){comp();const blob=await new Promise(r=>out.toBlob(r,'image/png'));
+ try{const d=await (window.claude&&window.claude.use?window.claude.use('downloads'):null);if(!d)throw 0;await d.save({filename:'roblox-shirt-585x559.png',data:blob});toast('บันทึกแล้ว')}
+ catch(e){if(e&&e.code==='declined')return;$('#mi').src=URL.createObjectURL(blob);$('#md').classList.add('open')}}
+$('#mc').onclick=()=>$('#md').classList.remove('open');
+
+/* ===== init ===== */
+function buildGuide(){const g=gd.getContext('2d');g.clearRect(0,0,W,H);g.lineWidth=1;g.font='10px "Noto Sans Thai",sans-serif';for(const[n,x,y,w,h]of R){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x,y,w,h);g.strokeStyle='rgba(255,210,63,.85)';g.strokeRect(x+.5,y+.5,w-1,h-1);g.fillStyle='rgba(255,255,255,.8)';g.fillText(n,x+3,y+11)}g.fillStyle='rgba(255,210,63,.9)';g.fillText('แขนขวา',19,300);g.fillText('แขนซ้าย',374,300);g.fillText('ลำตัว',231,290)}
+buildGuide();if(document.fonts)document.fonts.ready.then(()=>{buildGuide();dirty()});
+const base=newP('สีพื้น'),pat=newP('ลาย');fillAllOn(base,'#2f5bea');L=[base,pat];ai=1;commit();
+init3();sync();addEventListener('resize',fit);requestAnimationFrame(()=>{fit();toast('แตะเครื่องมือซ้ำเพื่อปรับขนาด · 2 นิ้วซูม/เลื่อน')});
+(function loop(){if(dr){dr=false;comp()}if(d3&&ren){d3=false;ren.render(sc,cam)}requestAnimationFrame(loop)})();
+window.shirtAPI={addImage:addImg,get layers(){return L},commit,dirty,exportPng};  /* hook for future AI features */
+</script>
+</body>
+</html>
